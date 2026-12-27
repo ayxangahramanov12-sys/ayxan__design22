@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ayxan Business — İdarəetmə paneli</title>
+<style>
+:root{--bg:#101114;--panel:#191b20;--panel2:#20232a;--gold:#d7b56d;--text:#f4f1e9;--muted:#a7a6a1;--line:#34363d;--red:#e07878;--green:#82c79b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:10px 13px;background:var(--panel2);color:var(--text)}button.primary{background:var(--gold);color:#171717;border-color:var(--gold);font-weight:700}button.danger{color:#ffb0b0}input,select,textarea{width:100%;background:#111318;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px}label{display:block;color:var(--muted);font-size:13px;margin:0 0 5px}.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}.side{background:#15171b;border-right:1px solid var(--line);padding:22px 16px}.brand{font-size:20px;font-weight:800;color:var(--gold);margin:4px 8px 25px}.nav{display:grid;gap:7px}.nav button{text-align:left;background:transparent;border-color:transparent}.nav button.active,.nav button:hover{background:#29251c;border-color:#55472b;color:var(--gold)}.main{padding:26px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}.eyebrow{color:var(--gold);font-size:12px;letter-spacing:2px;text-transform:uppercase}.muted{color:var(--muted)}h1{font-size:27px;margin:3px 0}h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:20px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}.metric{font-size:25px;font-weight:800;margin-top:8px}.metric.gold{color:var(--gold)}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar input{max-width:300px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}th{color:var(--muted);font-weight:600}.empty{padding:25px;text-align:center;color:var(--muted)}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hidden{display:none!important}.tag{display:inline-block;border-radius:20px;padding:4px 8px;background:#29251c;color:var(--gold);font-size:12px}.notice{background:#242117;border:1px solid #55472b;padding:12px;border-radius:10px;color:#e9d9b5;margin:12px 0}.split{display:grid;grid-template-columns:1fr 1fr;gap:15px}.small{font-size:12px;color:var(--muted)}.brandmark{font-weight:800;color:var(--gold)}@media(max-width:900px){.shell{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line);padding:12px}.brand{margin:5px 8px 12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.main{padding:17px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid{grid-template-columns:1fr 1fr}.split,.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.metric{font-size:21px}}
+
+.auth-screen{position:fixed;inset:0;z-index:9999;background:rgba(10,11,13,.97);display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{width:min(440px,100%);background:#191b20;border:1px solid #55472b;border-radius:18px;padding:30px;box-shadow:0 24px 80px #0009}
+.auth-logo{font-size:22px;font-weight:800;color:var(--gold);margin-bottom:28px}
+.auth-card h1{font-size:25px;margin:7px 0 9px}.auth-field{margin-top:16px}.auth-error{color:#ff9c9c;min-height:20px;font-size:13px}.auth-submit{width:100%;margin-top:5px}.auth-foot{margin-top:20px;text-align:center}
+
+</style>
+</head>
+<body>
+
+<div id="authScreen" class="auth-screen">
+ <div class="auth-card">
+  <div class="auth-logo">✦ AYXAN BUSINESS</div>
+  <div class="eyebrow" id="authEyebrow">İLK QURAŞDIRMA</div>
+  <h1 id="authTitle">Admin hesabı yarat</h1>
+  <p class="muted" id="authDescription">İdarəetmə panelinə giriş üçün istifadəçi adı və parol təyin et.</p>
+  <form id="authForm">
+   <div class="auth-field"><label for="authUser">İstifadəçi adı</label><input id="authUser" autocomplete="username" required minlength="3" placeholder="admin"></div>
+   <div class="auth-field"><label for="authPass">Parol</label><input id="authPass" type="password" autocomplete="new-password" required minlength="6" placeholder="Ən azı 6 simvol"></div>
+   <div class="auth-field hidden" id="confirmWrap"><label for="authConfirm">Parolu təkrar yaz</label><input id="authConfirm" type="password" autocomplete="new-password" minlength="6"></div>
+   <p id="authError" class="auth-error"></p>
+   <button class="primary auth-submit" type="submit" id="authSubmit">Hesab yarat</button>
+  </form>
+  <p class="small auth-foot">Offline giriş qoruması · Bu kompüter və Chrome profili üçün</p>
+ </div>
+</div>
+
+<div class="shell" id="appShell">
+<aside class="side">
+ <div class="brand">✦ AYXAN BUSINESS</div>
+ <div class="nav">
+  <button class="active" data-page="home">⌂ Ümumi baxış</button>
+  <button data-page="perfume">◈ A PERFUME</button>
+  <button data-page="design">✧ AYXAN DESIGN</button>
+  <button data-page="orders">▤ Sifarişlər</button>
+  <button data-page="customers">♙ Müştərilər</button>
+  <button data-page="expenses">− Xərclər</button>
+  <button data-page="reports">▥ Hesabatlar</button>
+  <button data-page="backup">⚙ Məlumatların qorunması</button>
+ </div>
+ <button onclick="lockApp()" style="width:100%;margin-top:18px;text-align:left">↪ Sistemdən çıxış</button>
+ <p class="small" style="margin:24px 8px 0">Offline versiya · Məlumatlar bu brauzerdə saxlanılır</p>
+</aside>
+<main class="main">
+ <div class="top"><div><div class="eyebrow">İdarəetmə mərkəzi</div><h1 id="pageTitle">Ümumi baxış</h1></div><span class="tag" id="today"></span></div>
+ <section id="home" class="page">
+  <div class="grid">
+   <div class="card"><div class="muted">Ümumi sifariş</div><div class="metric gold" id="mOrders">0</div></div>
+   <div class="card"><div class="muted">Ümumi satış</div><div class="metric" id="mSales">0 ₼</div></div>
+   <div class="card"><div class="muted">Açıq sifariş</div><div class="metric" id="mOpen">0</div></div>
+   <div class="card"><div class="muted">Məhsul / xidmət</div><div class="metric" id="mItems">0</div></div>
+  </div>
+  <div class="split">
+   <div class="panel"><h2>A PERFUME</h2><p class="muted">Ətir kataloqu, stok və qramla satış.</p><button class="primary" onclick="go('perfume')">Ətir bölməsini aç</button></div>
+   <div class="panel"><h2>AYXAN DESIGN</h2><p class="muted">Dəvətnamə, dizayn və video sifarişləri.</p><button class="primary" onclick="go('design')">Dizayn bölməsini aç</button></div>
+  </div>
+  <div class="notice">Vacib: Bu versiya tamamilə offline işləyir. Məlumatlar yalnız bu kompüterdə və bu Chrome profilində saxlanılır. Brauzer məlumatlarını təmizləməzdən əvvəl ehtiyat nüsxə çıxarın.</div>
+ </section>
+ <section id="perfume" class="page hidden">
+  <div class="toolbar"><input id="pSearch" placeholder="Ətir, SKU və ya barkod axtar..." oninput="renderProducts()"><button class="primary" onclick="openProduct()">+ Yeni ətir</button></div>
+  <div class="panel"><h2>Ətir kataloqu</h2><div class="tablewrap"><table><thead><tr><th>Şəkil</th><th>Ətir</th><th>SKU</th><th>Barkod</th><th>Stok (ml/q)</th><th>Topdan qiymət</th><th>Satış qiyməti / q</th><th>Əməliyyat</th></tr></thead><tbody id="productsBody"></tbody></table></div></div>
+  <div class="panel hidden" id="productForm" style="margin-top:14px"><h2 id="productFormTitle">Yeni ətir</h2><div class="formgrid">
+   <div class="field"><label>Ətirin adı</label><input id="pName" placeholder="Məsələn, Dior Sauvage"></div>
+   <div class="field"><label>SKU (məhsul kodu)</label><input id="pSku" placeholder="Avtomatik yaradılır"></div>
+   <div class="field"><label>Barkod</label><input id="pBarcode" placeholder="Barkodu daxil et və ya skaner et"><div class="small">USB barkod skaneri klaviatura kimi işləyirsə, kodu bu xanaya oxuda bilərsən.</div></div>
+   <div class="field"><label>Stok (ml/q)</label><input id="pStock" type="number" min="0" placeholder="100"></div>
+   <div class="field"><label>Topdan alış qiyməti (₼)</label><input id="pCost" type="number" min="0" step=".01" placeholder="Özün daxil et"></div>
+   <div class="field"><label>Satış qiyməti / 1 q (₼)</label><input id="pPrice" type="number" min="0" step=".01" placeholder="Özün daxil et"></div>
+   <div class="field full"><label>Məhsul şəkli</label><input id="pImage" type="file" accept="image/*"><div id="pImagePreview" class="small" style="margin-top:8px">Şəkil seçilməyib.</div></div>
+  </div><div class="actions"><button class="primary" onclick="saveProduct()">Yadda saxla</button><button onclick="closeProduct()">Ləğv et</button></div></div>
+ </section>
+ <section id="design" class="page hidden">
+  <div class="toolbar"><input id="sSearch" placeholder="Xidmət axtar..." oninput="renderServices()"><button class="primary" onclick="openService()">+ Yeni xidmət</button></div>
+  <div class="panel"><h2>Xidmət kataloqu</h2><div class="tablewrap"><table><thead><tr><th>Önizləmə</th><th>Xidmət</th><th>Kateqoriya</th><th>Qiymət</th><th>Əməliyyat</th></tr></thead><tbody id="servicesBody"></tbody></table></div></div>
+  <div class="panel" style="margin-top:14px"><h2>Dizayn qalereyası — şəkilli nümunələr</h2><div id="designGallery" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px"></div></div>
+  <div class="panel hidden" id="serviceForm" style="margin-top:14px"><h2 id="serviceFormTitle">Yeni xidmət</h2><div class="formgrid">
+   <div class="field"><label>Xidmətin adı</label><input id="sName" placeholder="Premium dəvətnamə"></div>
+   <div class="field"><label>Kateqoriya</label><select id="sCategory"><option>Ad günü</option><option>Toy</option><option>Nişan</option><option>Korporativ</option><option>Video dəvətnamə</option><option>Digər</option></select></div>
+   <div class="field"><label>Qiymət (₼)</label><input id="sPrice" type="number" min="0" step=".01" placeholder="Özün daxil et"></div>
+   <div class="field full"><label>Dizayn şəkli (JPG, PNG, WEBP)</label><input id="sImage" type="file" accept="image/*"><div id="sImagePreview" class="small" style="margin-top:8px">Şəkil seçilməyib.</div></div>
+  </div><div class="actions"><button class="primary" onclick="saveService()">Yadda saxla</button><button onclick="closeService()">Ləğv et</button></div></div>
+ </section>
+ <section id="orders" class="page hidden">
+  <div class="toolbar"><button class="primary" onclick="openOrder()">+ Yeni sifariş</button><select id="orderFilter" onchange="renderOrders()" style="max-width:200px"><option value="">Bütün sifarişlər</option><option>Yeni</option><option>Hazırlanır</option><option>Hazırdır</option><option>Təhvil verildi</option><option>Ləğv edildi</option></select></div>
+  <div class="panel"><h2>Sifariş siyahısı</h2><div class="tablewrap"><table><thead><tr><th>Tarix</th><th>Biznes</th><th>Müştəri</th><th>Məhsul / xidmət</th><th>Məbləğ</th><th>Status</th><th>Əməliyyat</th></tr></thead><tbody id="ordersBody"></tbody></table></div></div>
+  <div class="panel hidden" id="orderForm" style="margin-top:14px"><h2 id="orderFormTitle">Yeni sifariş</h2><div class="formgrid">
+   <div class="field"><label>Biznes</label><select id="oBusiness" onchange="fillOrderItems()"><option value="A PERFUME">A PERFUME</option><option value="AYXAN DESIGN">AYXAN DESIGN</option></select></div>
+   <div class="field"><label>Müştərinin adı</label><input id="oCustomer" placeholder="Ad və soyad"></div>
+   <div class="field"><label>Telefon</label><input id="oPhone" placeholder="+994..."></div>
+   <div class="field full hidden" id="designOrderFields" style="border:1px solid #4b4027;border-radius:10px;padding:14px">
+    <h3 style="margin:0 0 12px;color:#d9b96e">AYXAN DESIGN — sifariş detalları</h3>
+    <div class="formgrid">
+     <div class="field"><label>Tədbir növü</label><select id="oEventType"><option>Ad günü</option><option>Toy</option><option>Nişan</option><option>Məzuniyyət</option><option>Baby shower</option><option>Digər</option></select></div>
+     <div class="field"><label>Tədbirin tarixi</label><input id="oEventDate" type="date"></div>
+     <div class="field"><label>Dəvətnamədə yazılacaq ad</label><input id="oRecipient" placeholder="Məsələn, Aysel"></div>
+     <div class="field"><label>Rəng / üslub istəyi</label><input id="oDesignStyle" placeholder="Qızılı, ağ, minimal..."></div>
+     <div class="field full"><label>Dəvətnamə mətni və xüsusi məlumat</label><textarea id="oCustomText" rows="3" placeholder="Məkan, saat, təbrik mətni və digər detallar..."></textarea></div>
+     <div class="field"><label>Təhvil tarixi</label><input id="oDueDate" type="date"></div>
+     <div class="field"><label>Təhvil formatı</label><select id="oDeliveryFormat"><option>Şəkil (JPG/PNG)</option><option>PDF</option><option>Çap üçün fayl</option><option>Digər</option></select></div>
+    </div>
+   </div>
+   <div class="field"><label>Məhsul / xidmət</label><select id="oItem" onchange="suggestPrice()"></select></div>
+   <div class="field"><label>Miqdar (ətir üçün qram)</label><input id="oQty" type="number" min="1" value="5" oninput="suggestPrice()"></div>
+   <div class="field"><label>Yekun satış qiyməti (₼) — əl ilə dəyişə bilərsən</label><input id="oPrice" type="number" min="0" step=".01" placeholder="0"></div>
+   <div class="field"><label>Status</label><select id="oStatus"><option>Yeni</option><option>Hazırlanır</option><option>Hazırdır</option><option>Təhvil verildi</option><option>Ləğv edildi</option></select></div>
+   <div class="field"><label>Ödəniş üsulu</label><select id="oPayment"><option>Nağd</option><option>Kart</option><option>Çatdırılma zamanı</option><option>Ödənilməyib</option></select></div>
+   <div class="field full"><label>Qeyd</label><textarea id="oNote" rows="2" placeholder="Əlavə məlumat..."></textarea></div>
+  </div><div class="actions"><button class="primary" onclick="saveOrder()">Sifarişi yadda saxla</button><button onclick="closeOrder()">Ləğv et</button></div></div>
+ </section>
+
+ <section id="customers" class="page hidden">
+  <div class="toolbar"><input id="customerSearch" placeholder="Müştəri adı və ya telefon..." oninput="renderCustomers()"></div>
+  <div class="panel"><h2>Müştəri bazası</h2><div class="tablewrap"><table><thead><tr><th>Müştəri</th><th>Telefon</th><th>Sifariş sayı</th><th>Ümumi alış</th><th>Son sifariş</th></tr></thead><tbody id="customersBody"></tbody></table></div></div>
+ </section>
+ <section id="expenses" class="page hidden">
+  <div class="toolbar"><button class="primary" onclick="openExpense()">+ Yeni xərc</button></div>
+  <div class="panel"><h2>Xərc siyahısı</h2><div class="tablewrap"><table><thead><tr><th>Tarix</th><th>Biznes</th><th>Xərc adı</th><th>Məbləğ</th><th>Qeyd</th><th>Əməliyyat</th></tr></thead><tbody id="expensesBody"></tbody></table></div></div>
+  <div class="panel hidden" id="expenseForm" style="margin-top:14px"><h2>Yeni xərc</h2><div class="formgrid">
+   <div class="field"><label>Biznes</label><select id="eBusiness"><option>A PERFUME</option><option>AYXAN DESIGN</option><option>Ümumi</option></select></div>
+   <div class="field"><label>Xərcin adı</label><input id="eName" placeholder="Məsələn, qablaşdırma"></div>
+   <div class="field"><label>Məbləğ (₼)</label><input id="eAmount" type="number" min="0" step=".01"></div>
+   <div class="field"><label>Tarix</label><input id="eDate" type="date"></div>
+   <div class="field full"><label>Qeyd</label><textarea id="eNote" rows="2"></textarea></div>
+  </div><div class="actions"><button class="primary" onclick="saveExpense()">Yadda saxla</button><button onclick="closeExpense()">Ləğv et</button></div></div>
+ </section>
+
+ <section id="reports" class="page hidden">
+  <div class="toolbar"><label style="margin:0">Hesabat ayı <input id="reportMonth" type="month" onchange="renderReports()" style="width:auto;margin-left:8px"></label></div>
+  <div class="grid">
+   <div class="card"><div class="muted">A PERFUME satışları</div><div class="metric gold" id="rPerfume">0 ₼</div></div>
+   <div class="card"><div class="muted">AYXAN DESIGN satışları</div><div class="metric gold" id="rDesign">0 ₼</div></div>
+   <div class="card"><div class="muted">Ümumi xərclər</div><div class="metric" id="rExpenses">0 ₼</div></div>
+   <div class="card"><div class="muted">Xalis nəticə</div><div class="metric" id="rProfit">0 ₼</div></div>
+  </div>
+  <div class="grid">
+   <div class="card"><div class="muted">Sifariş sayı</div><div class="metric" id="rCount">0</div></div>
+   <div class="card"><div class="muted">Təhvil verilən sifariş</div><div class="metric" id="rDone">0</div></div>
+   <div class="card"><div class="muted">Orta sifariş məbləği</div><div class="metric" id="rAvg">0 ₼</div></div>
+   <div class="card"><div class="muted">Açıq sifarişlər</div><div class="metric" id="rOpen">0</div></div>
+  </div>
+  <div class="panel"><h2>Aylıq hesabat</h2><p class="muted" id="reportSummary">Seçilmiş ay üzrə satış və xərclər.</p><button onclick="printMonthlyReport()">Hesabatı çap et / PDF saxla</button></div>
+ </section>
+ <section id="backup" class="page hidden">
+  <div class="panel"><h2>Ehtiyat nüsxə</h2><p class="muted">Məlumatları JSON faylı kimi kompüterinə endir və lazım olduqda geri yüklə.</p><div class="actions"><button class="primary" onclick="exportData()">Ehtiyat nüsxə yarat</button><label style="display:flex;align-items:center;gap:8px;margin:0"><input type="file" id="importFile" accept=".json,application/json" onchange="importData(event)" style="width:auto"> JSON faylını geri yüklə</label></div></div>
+  <div class="panel" style="margin-top:14px"><h2>Məlumatların saxlanması</h2><p class="muted">Məlumatlar Chrome-un bu kompüterdəki lokal yaddaşında saxlanılır. Başqa kompüterə avtomatik ötürülmür. Mütəmadi ehtiyat nüsxə yaradın.</p><button class="danger" onclick="clearData()">Bütün məlumatları sil</button></div>
+ </section>
+</main></div>
+<script>
+const KEY='ayxa_business_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{products:[],services:[{id:1,name:'Sadə dəvətnamə',category:'Ad günü',price:5},{id:2,name:'Premium dəvətnamə',category:'Ad günü',price:10},{id:3,name:'Animasiya dəvətnamə',category:'Video dəvətnamə',price:25}],orders:[],expenses:[]};
+let editProduct=null,editService=null;
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const DESIGN_SAMPLE_FLAG='ayxan_design_gallery_samples_v7';
+if(!localStorage.getItem(DESIGN_SAMPLE_FLAG)){
+ db.services.push({id:7101,name:"Ad Günü Dəvətnaməsi – Klassik",category:"Ad günü",price:null,image:'assets/design-01.jpg'});
+ db.services.push({id:7102,name:"Ad Günü Dəvətnaməsi – Premium",category:"Ad günü",price:null,image:'assets/design-02.jpg'});
+ db.services.push({id:7103,name:"Toy Dəvətnaməsi – Elegant",category:"Toy",price:null,image:'assets/design-03.jpg'});
+ db.services.push({id:7104,name:"Nişan Dəvətnaməsi – Gold",category:"Nişan",price:null,image:'assets/design-04.jpg'});
+ db.services.push({id:7105,name:"Premium Dəvətnamə – Qara Qızılı",category:"Premium",price:null,image:'assets/design-05.jpg'});
+ db.services.push({id:7106,name:"Sadə Dəvətnamə – Minimal",category:"Sadə",price:null,image:'assets/design-06.jpg'});
+ db.services.push({id:7107,name:"Ad Günü – Modern",category:"Ad günü",price:null,image:'assets/design-07.jpg'});
+ db.services.push({id:7108,name:"Toy Dəvətnaməsi – Klassik",category:"Toy",price:null,image:'assets/design-08.jpg'});
+ db.services.push({id:7109,name:"Nişan Dəvətnaməsi – Bənövşəyi",category:"Nişan",price:null,image:'assets/design-09.jpg'});
+ db.services.push({id:7110,name:"Premium Dəvətnamə – Royal",category:"Premium",price:null,image:'assets/design-10.jpg'});
+ localStorage.setItem(DESIGN_SAMPLE_FLAG,'1'); save();
+}
+
+const money=n=>(Number(n)||0).toLocaleString('az-AZ',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₼';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('today').textContent=new Date().toLocaleDateString('az-AZ');
+function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(page).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));document.getElementById('pageTitle').textContent=({home:'Ümumi baxış',perfume:'A PERFUME',design:'AYXAN DESIGN',orders:'Sifarişlər',customers:'Müştərilər',expenses:'Xərclər',reports:'Hesabatlar',backup:'Məlumatların qorunması'})[page];refresh()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+function refresh(){renderProducts();renderServices();renderOrders();renderCustomers();renderExpenses();metrics();renderReports()}
+function metrics(){
+ let valid=db.orders.filter(o=>o.status!=='Ləğv edildi');
+ let sum=valid.reduce((a,o)=>a+Number(o.price),0);
+ document.getElementById('mOrders').textContent=db.orders.length;
+ document.getElementById('mSales').textContent=money(sum);
+ document.getElementById('mOpen').textContent=db.orders.filter(o=>!['Təhvil verildi','Ləğv edildi'].includes(o.status)).length;
+ document.getElementById('mItems').textContent=db.products.length+db.services.length;
+ renderReports();
+}
+function monthKey(value){if(!value)return '';return value.slice(0,7)}
+function orderMonth(o){let d=o.isoDate||'';if(d)return monthKey(d);let parts=(o.date||'').split('.');if(parts.length===3)return parts[2]+'-'+parts[1].padStart(2,'0');return ''}
+function renderReports(){
+ const el=document.getElementById('reportMonth');if(!el)return;
+ if(!el.value)el.value=new Date().toISOString().slice(0,7);
+ const month=el.value;
+ const orders=db.orders.filter(o=>orderMonth(o)===month&&o.status!=='Ləğv edildi');
+ const expenses=(db.expenses||[]).filter(e=>monthKey(e.date)===month);
+ const total=orders.reduce((a,o)=>a+Number(o.price||0),0);
+ const p=orders.filter(o=>o.business==='A PERFUME').reduce((a,o)=>a+Number(o.price||0),0);
+ const d=orders.filter(o=>o.business==='AYXAN DESIGN').reduce((a,o)=>a+Number(o.price||0),0);
+ const cost=expenses.reduce((a,e)=>a+Number(e.amount||0),0);
+ const done=orders.filter(o=>o.status==='Təhvil verildi').length;
+ const open=orders.filter(o=>!['Təhvil verildi','Ləğv edildi'].includes(o.status)).length;
+ const set=(id,val)=>{let n=document.getElementById(id);if(n)n.textContent=val};
+ set('rPerfume',money(p));set('rDesign',money(d));set('rExpenses',money(cost));set('rProfit',money(total-cost));
+ set('rCount',orders.length);set('rDone',done);set('rAvg',money(orders.length?total/orders.length:0));set('rOpen',open);
+ set('reportSummary',`${month}: satış ${money(total)}, xərc ${money(cost)}, xalis nəticə ${money(total-cost)}.`);
+}
+function renderProducts(){
+ let q=(document.getElementById('pSearch')?.value||'').toLowerCase();
+ let rows=db.products.filter(p=>(p.name+' '+(p.sku||'')+' '+(p.barcode||'')).toLowerCase().includes(q));
+ document.getElementById('productsBody').innerHTML=rows.length?rows.map(p=>`<tr>
+ <td>${p.image?`<img src="${p.image}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:7px">`:'<span class="small">Şəkil yoxdur</span>'}</td>
+ <td>${esc(p.name)}</td><td>${esc(p.sku||'—')}</td><td>${esc(p.barcode||'—')}</td><td>${p.stock}</td>
+ <td>${money(p.cost)}</td><td>${money(p.price)}</td>
+ <td><button onclick="openProduct(${p.id})">Dəyiş</button> <button class="danger" onclick="delProduct(${p.id})">Sil</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">Hələ ətir əlavə edilməyib.</td></tr>'
+}
+function makeSku(){
+ const next=(db.products.reduce((m,p)=>Math.max(m,Number(String(p.sku||'').replace(/\D/g,''))||0),0)+1);
+ return 'AYP-'+String(next).padStart(5,'0');
+}
+let pendingProductImage='';
+function previewProductImage(data){
+ pendingProductImage=data||'';
+ const box=document.getElementById('pImagePreview');
+ box.innerHTML=data?`<img src="${data}" alt="Məhsul şəkli" style="max-width:130px;max-height:110px;object-fit:contain;border-radius:8px;display:block">`:'Şəkil seçilməyib.';
+}
+function openProduct(id){
+ editProduct=id||null;
+ let p=db.products.find(x=>x.id===id)||{};
+ pName.value=p.name||'';pSku.value=p.sku||(id?'':makeSku());pBarcode.value=p.barcode||'';
+ pStock.value=p.stock??'';pCost.value=p.cost??'';pPrice.value=p.price??'';
+ pendingProductImage=p.image||'';previewProductImage(pendingProductImage);
+ pImage.value='';
+ productFormTitle.textContent=id?'Ətri dəyiş':'Yeni ətir';
+ productForm.classList.remove('hidden');
+}
+document.getElementById('pImage').addEventListener('change',e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(!file.type.startsWith('image/')){alert('Zəhmət olmasa şəkil faylı seç.');e.target.value='';return}
+ if(file.size>2*1024*1024){alert('Şəkil maksimum 2 MB ola bilər.');e.target.value='';return}
+ const reader=new FileReader();reader.onload=()=>previewProductImage(String(reader.result));reader.readAsDataURL(file);
+});
+function closeProduct(){productForm.classList.add('hidden');pendingProductImage='';pImage.value=''}
+function saveProduct(){
+ let name=pName.value.trim();if(!name)return alert('Ətirin adını yaz.');
+ let sku=pSku.value.trim()||makeSku();
+ if(db.products.some(x=>x.id!==editProduct&&String(x.sku||'').toLowerCase()===sku.toLowerCase()))return alert('Bu SKU artıq istifadə olunur.');
+ let barcode=pBarcode.value.trim();
+ if(barcode&&db.products.some(x=>x.id!==editProduct&&String(x.barcode||'')===barcode))return alert('Bu barkod artıq başqa məhsula verilib.');
+ let old=db.products.find(x=>x.id===editProduct);
+ let product={id:editProduct||Date.now(),name,sku,barcode,stock:Number(pStock.value)||0,cost:Number(pCost.value)||0,price:Number(pPrice.value)||0,image:pendingProductImage||(old?.image||'')};
+ if(editProduct)db.products=db.products.map(x=>x.id===editProduct?product:x);else db.products.push(product);
+ save();closeProduct();refresh();
+}
+function delProduct(id){if(confirm('Bu ətri silmək istəyirsən?')){db.products=db.products.filter(x=>x.id!==id);save();refresh()}}
+let pendingServiceImage='',pendingServiceVideo='';
+function renderServices(){
+ let q=(document.getElementById('sSearch')?.value||'').toLowerCase();
+ let rows=db.services.filter(s=>s.name.toLowerCase().includes(q)||String(s.category||'').toLowerCase().includes(q));
+ servicesBody.innerHTML=rows.length?rows.map(s=>`<tr>
+ <td>${s.image?`<img src="${s.image}" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:8px">`:'<span class="small">Şəkil yoxdur</span>'}</td>
+ <td>${esc(s.name)}</td><td>${esc(s.category)}</td><td>${s.price===null||s.price===undefined?'Qiymət təyin edilməyib':money(s.price)}</td>
+ <td><button onclick="openService(${s.id})">Dəyiş</button> <button class="danger" onclick="delService(${s.id})">Sil</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Xidmət əlavə edilməyib.</td></tr>';
+ const gallery=document.getElementById('designGallery');
+ if(gallery) gallery.innerHTML=rows.length?rows.map(s=>`<div style="border:1px solid #343434;border-radius:12px;padding:12px;background:#202124;display:flex;flex-direction:column;gap:9px">
+  <div style="height:165px;display:flex;align-items:center;justify-content:center;background:#151515;border-radius:8px;overflow:hidden">
+   ${s.image?`<img src="${s.image}" alt="${esc(s.name)}" style="width:100%;height:100%;object-fit:cover">`:'<span class="small">Şəkil əlavə edilməyib</span>'}
+  </div>
+  <strong>${esc(s.name)}</strong><span class="small">${esc(s.category)}</span>
+  <div class="small">${s.price===null||s.price===undefined?'Qiyməti özün təyin et':money(s.price)}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="orderService(${s.id})">Sifariş yarat</button><button onclick="openService(${s.id})">Dəyiş</button></div>
+ </div>`).join(''):'<div class="empty">Qalereyada göstəriləcək xidmət yoxdur.</div>';
+}
+function previewServiceMedia(){
+ const img=document.getElementById('sImagePreview');
+ img.innerHTML=pendingServiceImage?`<img src="${pendingServiceImage}" alt="Dizayn önizləməsi" style="max-width:150px;max-height:110px;object-fit:contain;border-radius:8px">`:'Şəkil seçilməyib.';
+}
+function readServiceImage(file,callback){
+ if(!file)return;
+ if(!file.type.startsWith('image/')){alert('Şəkil faylı seç.');return}
+ if(file.size>2*1024*1024){alert('Şəkil maksimum 2 MB ola bilər.');return}
+ const reader=new FileReader();reader.onload=()=>callback(String(reader.result));reader.readAsDataURL(file);
+}
+document.getElementById('sImage').addEventListener('change',e=>readServiceImage(e.target.files?.[0],data=>{pendingServiceImage=data;previewServiceMedia()}));
+function openService(id){
+ editService=id||null;let s=db.services.find(x=>x.id===id)||{};
+ sName.value=s.name||'';sCategory.value=s.category||'Ad günü';sPrice.value=s.price??'';
+ pendingServiceImage=s.image||'';
+ sImage.value='';previewServiceMedia();
+ serviceFormTitle.textContent=id?'Xidməti dəyiş':'Yeni xidmət';serviceForm.classList.remove('hidden');
+}
+function closeService(){serviceForm.classList.add('hidden');pendingServiceImage='';sImage.value=''}
+function saveService(){
+ let name=sName.value.trim();if(!name)return alert('Xidmətin adını yaz.');
+ let old=db.services.find(x=>x.id===editService);
+ let rawPrice=sPrice.value.trim();
+ let s={id:editService||Date.now(),name,category:sCategory.value,price:rawPrice===''?null:Number(rawPrice),image:pendingServiceImage||(old?.image||'')};
+ if(editService)db.services=db.services.map(x=>x.id===editService?s:x);else db.services.push(s);
+ save();closeService();refresh();
+}
+function delService(id){if(confirm('Bu xidməti silmək istəyirsən?')){db.services=db.services.filter(x=>x.id!==id);save();refresh()}}
+function toggleDesignOrderFields(){
+ const el=document.getElementById('designOrderFields');
+ if(el)el.classList.toggle('hidden',oBusiness.value!=='AYXAN DESIGN');
+}
+function orderService(serviceId){
+ const service=db.services.find(x=>x.id===serviceId);if(!service)return;
+ oBusiness.value='AYXAN DESIGN';fillOrderItems();oItem.value=String(serviceId);
+ oCustomer.value='';oPhone.value='';oQty.value=1;oPrice.value='';
+ oStatus.value='Yeni';oPayment.value='Nağd';oNote.value='';
+ document.getElementById('orderFormTitle').textContent='AYXAN DESIGN — yeni sifariş';
+ ['oEventDate','oRecipient','oDesignStyle','oCustomText','oDueDate'].forEach(id=>document.getElementById(id).value='');
+ oEventType.value='Ad günü';oDeliveryFormat.value='Şəkil (JPG/PNG)';
+ toggleDesignOrderFields();
+ orderForm.classList.remove('hidden');
+ orderForm.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function fillOrderItems(){
+ let b=oBusiness.value,arr=b==='A PERFUME'?db.products:db.services;
+ oItem.innerHTML=arr.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+ toggleDesignOrderFields();
+}
+function suggestPrice(){
+ // Prices are always entered manually by the business owner.
+}
+function openOrder(){
+ oBusiness.value='A PERFUME';oCustomer.value='';oPhone.value='';oQty.value=5;oPrice.value='';
+ oStatus.value='Yeni';oPayment.value='Nağd';oNote.value='';
+ document.getElementById('orderFormTitle').textContent='Yeni sifariş';
+ fillOrderItems();toggleDesignOrderFields();orderForm.classList.remove('hidden');
+}
+function closeOrder(){orderForm.classList.add('hidden')}
+function saveOrder(){
+ let name=oCustomer.value.trim();if(!name)return alert('Müştərinin adını yaz.');
+ let b=oBusiness.value,id=Number(oItem.value),item=(b==='A PERFUME'?db.products:db.services).find(x=>x.id===id);
+ if(!item)return alert('Əvvəlcə bu biznes üçün məhsul/xidmət əlavə et.');
+ let qty=Math.max(1,Number(oQty.value)||1);
+ const designDetails=b==='AYXAN DESIGN'?{
+  eventType:oEventType.value,eventDate:oEventDate.value,recipient:oRecipient.value.trim(),
+  designStyle:oDesignStyle.value.trim(),customText:oCustomText.value.trim(),
+  dueDate:oDueDate.value,deliveryFormat:oDeliveryFormat.value
+ }:{};
+ db.orders.unshift({
+  id:Date.now(),date:new Date().toLocaleDateString('az-AZ'),isoDate:new Date().toISOString().slice(0,10),
+  business:b,customer:name,phone:oPhone.value.trim(),item:item.name,qty,price:oPrice.value.trim()===''?0:Number(oPrice.value),
+  status:oStatus.value,payment:oPayment.value,note:oNote.value.trim(),...designDetails
+ });
+ if(b==='A PERFUME')item.stock=Math.max(0,Number(item.stock)-qty);
+ save();closeOrder();refresh();
+}
+function renderOrders(){let f=orderFilter.value;let rows=db.orders.filter(o=>!f||o.status===f);ordersBody.innerHTML=rows.length?rows.map(o=>`<tr><td>${esc(o.date)}</td><td>${esc(o.business)}</td><td>${esc(o.customer)}<div class="small">${esc(o.phone)}</div></td><td>${esc(o.item)} <span class="small">× ${o.qty}</span>${o.business==='AYXAN DESIGN'&&o.eventDate?`<div class="small">Tədbir: ${esc(o.eventDate)}</div>`:''}</td><td>${money(o.price)}</td><td><select onchange="changeStatus(${o.id},this.value)">${['Yeni','Hazırlanır','Hazırdır','Təhvil verildi','Ləğv edildi'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></td><td><button onclick="printReceipt(${o.id})">Qəbz</button> <button class="danger" onclick="delOrder(${o.id})">Sil</button></td></tr>`).join(''):'<tr><td colspan="7" class="empty">Sifariş yoxdur.</td></tr>'}
+function changeStatus(id,status){let o=db.orders.find(x=>x.id===id);if(o){o.status=status;save();metrics()}}
+function delOrder(id){if(confirm('Sifarişi silmək istəyirsən?')){db.orders=db.orders.filter(x=>x.id!==id);save();refresh()}}
+
+function renderCustomers(){
+ const q=(document.getElementById('customerSearch')?.value||'').toLowerCase();
+ const map=new Map();
+ db.orders.forEach(o=>{let key=(o.phone||o.customer||'').toLowerCase();if(!map.has(key))map.set(key,{name:o.customer,phone:o.phone||'',count:0,total:0,last:o.date||''});let c=map.get(key);c.count++;if(o.status!=='Ləğv edildi')c.total+=Number(o.price||0);c.name=o.customer||c.name;c.last=o.date||c.last});
+ let rows=[...map.values()].filter(c=>(c.name+' '+c.phone).toLowerCase().includes(q));
+ customersBody.innerHTML=rows.length?rows.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${c.count}</td><td>${money(c.total)}</td><td>${esc(c.last)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Müştəri məlumatı hələ yoxdur. Sifariş əlavə etdikcə müştəri bazası avtomatik yaranacaq.</td></tr>';
+}
+function renderExpenses(){
+ const rows=db.expenses||[];
+ expensesBody.innerHTML=rows.length?rows.slice().reverse().map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.business)}</td><td>${esc(e.name)}</td><td>${money(e.amount)}</td><td>${esc(e.note||'')}</td><td><button class="danger" onclick="deleteExpense(${e.id})">Sil</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Xərc əlavə edilməyib.</td></tr>';
+}
+function openExpense(){eName.value='';eAmount.value='';eDate.value=new Date().toISOString().slice(0,10);eNote.value='';expenseForm.classList.remove('hidden')}
+function closeExpense(){expenseForm.classList.add('hidden')}
+function saveExpense(){if(!eName.value.trim()||Number(eAmount.value)<=0||!eDate.value)return alert('Xərc adı, məbləğ və tarix daxil et.');db.expenses=db.expenses||[];db.expenses.push({id:Date.now(),business:eBusiness.value,name:eName.value.trim(),amount:Number(eAmount.value),date:eDate.value,note:eNote.value.trim()});save();closeExpense();refresh()}
+function deleteExpense(id){if(confirm('Bu xərci silmək istəyirsən?')){db.expenses=(db.expenses||[]).filter(x=>x.id!==id);save();refresh()}}
+function printReceipt(id){
+ const o=db.orders.find(x=>x.id===id);if(!o)return;
+ const w=window.open('','_blank','width=700,height=800');if(!w){alert('Qəbz pəncərəsi bloklandı. Chrome-da pop-up icazəsi ver.');return}
+ w.document.write(`<!doctype html><html lang="az"><meta charset="utf-8"><title>Sifariş qəbzi</title><style>body{font:15px Arial;padding:35px;color:#222}h1{color:#8a6a2c}hr{border:0;border-top:1px solid #ddd}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #ddd}.total{font-size:20px;font-weight:bold;text-align:right;margin-top:20px}.muted{color:#666}</style><h1>AYXAN BUSINESS</h1><h2>Sifariş qəbzi</h2><p class="muted">Qəbz № ${o.id}</p><hr><p><b>Tarix:</b> ${esc(o.date)}</p><p><b>Biznes:</b> ${esc(o.business)}</p><p><b>Müştəri:</b> ${esc(o.customer)}</p><p><b>Telefon:</b> ${esc(o.phone||'—')}</p>${o.business==='AYXAN DESIGN'?`<hr><h3>Dizayn sifarişi detalları</h3><p><b>Tədbir:</b> ${esc(o.eventType||'—')}</p><p><b>Tədbir tarixi:</b> ${esc(o.eventDate||'—')}</p><p><b>Dəvətnamədəki ad:</b> ${esc(o.recipient||'—')}</p><p><b>Rəng / üslub:</b> ${esc(o.designStyle||'—')}</p><p><b>Xüsusi mətn:</b> ${esc(o.customText||'—')}</p><p><b>Təhvil tarixi:</b> ${esc(o.dueDate||'—')}</p><p><b>Format:</b> ${esc(o.deliveryFormat||'—')}</p>`:''}<table><tr><td>${esc(o.item)} × ${o.qty}</td><td style="text-align:right">${money(o.price)}</td></tr><tr><td>Status</td><td>${esc(o.status)}</td></tr><tr><td>Ödəniş</td><td>${esc(o.payment)}</td></tr></table><div class="total">Yekun: ${money(o.price)}</div><p>${esc(o.note||'')}</p><hr><p class="muted">Təşəkkür edirik!</p><script>window.onload=()=>window.print()<\/script></html>`);
+ w.document.close();
+}
+function printMonthlyReport(){
+ renderReports();const month=reportMonth.value;
+ const orders=db.orders.filter(o=>orderMonth(o)===month&&o.status!=='Ləğv edildi');
+ const expenses=(db.expenses||[]).filter(e=>monthKey(e.date)===month);
+ const sales=orders.reduce((a,o)=>a+Number(o.price||0),0),cost=expenses.reduce((a,e)=>a+Number(e.amount||0),0);
+ const w=window.open('','_blank','width=800,height=900');if(!w){alert('Çap pəncərəsi bloklandı. Pop-up icazəsi ver.');return}
+ w.document.write(`<!doctype html><html lang="az"><meta charset="utf-8"><title>Aylıq hesabat</title><style>body{font:15px Arial;padding:35px;color:#222}h1{color:#8a6a2c}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}</style><h1>AYXAN BUSINESS</h1><h2>Aylıq hesabat — ${month}</h2><p>Ümumi satış: <b>${money(sales)}</b></p><p>Ümumi xərc: <b>${money(cost)}</b></p><p>Xalis nəticə: <b>${money(sales-cost)}</b></p><h3>Sifarişlər</h3><table><tr><th>Tarix</th><th>Biznes</th><th>Müştəri</th><th>Məhsul/xidmət</th><th>Məbləğ</th></tr>${orders.map(o=>`<tr><td>${esc(o.date)}</td><td>${esc(o.business)}</td><td>${esc(o.customer)}</td><td>${esc(o.item)}</td><td>${money(o.price)}</td></tr>`).join('')}</table><h3>Xərclər</h3><table><tr><th>Tarix</th><th>Biznes</th><th>Xərc</th><th>Məbləğ</th></tr>${expenses.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.business)}</td><td>${esc(e.name)}</td><td>${money(e.amount)}</td></tr>`).join('')}</table><script>window.onload=()=>window.print()<\/script></html>`);
+ w.document.close();
+}
+
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ayxa-business-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.products||!x.services||!x.orders)throw Error();if(!x.expenses)x.expenses=[];if(confirm('Cari məlumatlar ehtiyat nüsxə ilə əvəz edilsin?')){db=x;save();refresh();alert('Məlumatlar bərpa edildi.')}}catch(_){alert('JSON faylı düzgün deyil.')}};r.readAsText(file);e.target.value=''}
+function clearData(){if(confirm('Bütün məhsul, xidmət və sifarişlər silinəcək. Davam edək?')){db={products:[],services:[],orders:[],expenses:[]};save();refresh()}}
+
+// Admin giriş qoruması (lokal Chrome profili üçün).
+const AUTH_KEY='ayxa_business_admin_v1';
+const authScreen=document.getElementById('authScreen');
+const appShell=document.getElementById('appShell');
+const authForm=document.getElementById('authForm');
+let authMode='setup';
+function setAuthMode(mode){
+ authMode=mode;
+ const setup=mode==='setup';
+ document.getElementById('authEyebrow').textContent=setup?'İLK QURAŞDIRMA':'ADMIN GİRİŞİ';
+ document.getElementById('authTitle').textContent=setup?'Admin hesabı yarat':'Xoş gəlmisən';
+ document.getElementById('authDescription').textContent=setup?'İdarəetmə panelinə giriş üçün istifadəçi adı və parol təyin et.':'Davam etmək üçün admin məlumatlarını daxil et.';
+ document.getElementById('confirmWrap').classList.toggle('hidden',!setup);
+ document.getElementById('authPass').autocomplete=setup?'new-password':'current-password';
+ document.getElementById('authSubmit').textContent=setup?'Hesab yarat':'Daxil ol';
+ document.getElementById('authError').textContent='';
+}
+async function digestPassword(password,salt){
+ const data=new TextEncoder().encode(salt+':'+password);
+ const hash=await crypto.subtle.digest('SHA-256',data);
+ return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function showApp(){
+ authScreen.style.display='none';
+ appShell.style.display='grid';
+ sessionStorage.setItem('ayxa_admin_session','1');
+}
+function lockApp(){
+ sessionStorage.removeItem('ayxa_admin_session');
+ authScreen.style.display='flex';
+ appShell.style.display='none';
+ setAuthMode('login');
+ authForm.reset();
+}
+(async function initAdminAuth(){
+ appShell.style.display='none';
+ const saved=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');
+ if(sessionStorage.getItem('ayxa_admin_session')==='1' && saved){showApp();return}
+ if(!saved){setAuthMode('setup')}else{setAuthMode('login')}
+ authScreen.style.display='flex';
+})();
+authForm.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const username=document.getElementById('authUser').value.trim();
+ const password=document.getElementById('authPass').value;
+ const error=document.getElementById('authError');
+ const saved=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');
+ if(username.length<3){error.textContent='İstifadəçi adı ən azı 3 simvol olmalıdır.';return}
+ if(password.length<6){error.textContent='Parol ən azı 6 simvol olmalıdır.';return}
+ try{
+  if(authMode==='setup'){
+   if(password!==document.getElementById('authConfirm').value){error.textContent='Parollar uyğun gəlmir.';return}
+   const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,'0')).join('');
+   const hash=await digestPassword(password,salt);
+   localStorage.setItem(AUTH_KEY,JSON.stringify({username,salt,hash}));
+   showApp();
+  }else{
+   if(!saved || username!==saved.username){error.textContent='İstifadəçi adı və ya parol yanlışdır.';return}
+   const hash=await digestPassword(password,saved.salt);
+   if(hash!==saved.hash){error.textContent='İstifadəçi adı və ya parol yanlışdır.';return}
+   showApp();
+  }
+ }catch(err){error.textContent='Bu Chrome mühitində təhlükəsiz parol yoxlaması mümkün olmadı. Chrome-u yenilə və yenidən yoxla.'}
+});
+
+refresh();
+</script>
+</body></html>
